@@ -1,0 +1,150 @@
+[tasks.test]
+description = "Run all template rendering tests with timing"
+
+run = "go test -v ."
+
+[tasks.sobek]
+description = "Run Sobek-only tests (no browser)"
+
+run = "go test -v -run TestSobek ."
+
+[tasks.browser]
+description = "Run browser-based tests with granular timing"
+
+run = "go test -v -run TestBrowser ."
+
+
+[tasks.profile-cpu]
+description = "Run browser tests with CPU profiling"
+
+run = """
+go test -v -run TestBrowser -cpuprofile=cpu.prof -outputdir=. .
+echo ""
+echo "CPU profile saved to cpu.prof"
+echo "Run 'mise run pprof-cpu' to open in web UI"
+"""
+
+[tasks.profile-mem]
+description = "Run browser tests with memory profiling"
+
+run = """
+go test -v -run TestBrowser -memprofile=mem.prof -outputdir=. .
+echo ""
+echo "Memory profile saved to mem.prof"
+echo "Run 'mise run pprof-mem' to open in web UI"
+"""
+
+[tasks.profile-all]
+description = "Run browser tests with both CPU and memory profiling"
+
+run = """
+go test -v -run TestBrowser -cpuprofile=cpu.prof -memprofile=mem.prof -outputdir=. .
+echo ""
+echo "Profiles saved: cpu.prof, mem.prof"
+echo "Run 'mise run pprof-cpu' or 'mise run pprof-mem' to open in web UI"
+"""
+
+[tasks.pprof-cpu]
+description = "Open CPU profile in pprof web UI (http://localhost:8090)"
+run = "go tool pprof -http=:8090 cpu.prof"
+
+[tasks.pprof-mem]
+description = "Open memory profile in pprof web UI (http://localhost:8090)"
+run = "go tool pprof -http=:8090 mem.prof"
+
+[tasks.profile-trace]
+description = "Run browser tests with execution tracing"
+
+run = """
+go test -v -run TestBrowser -trace=trace.out -outputdir=. .
+echo ""
+echo "Trace saved to trace.out"
+echo "Run 'mise run trace' to open in web UI"
+"""
+
+[tasks.trace]
+description = "Open trace in web UI"
+run = "go tool trace trace.out"
+
+[tasks.profile-sobek]
+description = "Run Sobek tests with CPU profiling"
+
+run = """
+go test -v -run TestSobek -cpuprofile=sobek-cpu.prof -outputdir=. .
+echo ""
+echo "CPU profile saved to sobek-cpu.prof"
+"""
+
+[tasks.pprof-sobek]
+description = "Open Sobek CPU profile in pprof web UI"
+run = "go tool pprof -http=:8090 sobek-cpu.prof"
+
+# Multi-iteration profiling (more iterations = more samples at 100Hz)
+[tasks.profile-iterations]
+description = "Run all tests with many iterations for detailed CPU profiling"
+
+run = """
+go test -v -run TestProfileIterations -count=1 .
+echo ""
+echo "Profile saved to iterations-cpu.prof"
+echo "Run 'mise run pprof-iterations' to open in web UI"
+"""
+
+[tasks.profile-browser-iter]
+description = "Run browser tests with 20 iterations for detailed profiling"
+
+run = """
+go test -v -run TestProfileBrowserIterations -count=1 .
+echo ""
+echo "Profile saved to browser-iter.prof (200 template renders)"
+echo "Run 'mise run pprof-browser-iter' to open"
+"""
+
+[tasks.pprof-iterations]
+description = "Open multi-iteration profile in web UI"
+run = "go tool pprof -http=:8090 iterations-cpu.prof"
+
+[tasks.pprof-browser-iter]
+description = "Open browser iteration profile in web UI"
+run = "go tool pprof -http=:8090 browser-iter.prof"
+
+# Execution tracing (captures EVERYTHING - most detailed)
+[tasks.trace-browser]
+description = "Run browser tests with execution tracing (most detailed)"
+
+run = """
+go test -v -run TestTraceBrowser -count=1 .
+echo ""
+echo "Trace saved to browser-trace.out"
+echo "Run 'mise run trace-browser-view' to open in web UI"
+"""
+
+[tasks.trace-sobek]
+description = "Run Sobek tests with execution tracing"
+
+run = """
+go test -v -run TestTraceSobek -count=1 .
+echo ""
+echo "Trace saved to sobek-trace.out"
+echo "Run 'mise run trace-sobek-view' to open"
+"""
+
+[tasks.trace-browser-view]
+description = "Open browser trace in web UI"
+run = "go tool trace browser-trace.out"
+
+[tasks.trace-sobek-view]
+description = "Open Sobek trace in web UI"
+run = "go tool trace sobek-trace.out"
+
+# Comparison task
+[tasks.compare]
+description = "Run both engines and compare timings"
+
+run = """
+echo "=== Running Sobek tests ==="
+go test -v -run TestSobek . 2>&1 | tail -15
+echo ""
+echo "=== Running Browser tests ==="
+go test -v -run TestBrowser . 2>&1 | tail -15
+"""
